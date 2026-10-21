@@ -18,6 +18,11 @@ import { ProductView } from "@/components/product/product-view";
 // istemcisi build/generateStaticParams kapsamında çağrılamadığı için statik
 // ön-üretim KULLANILMIYOR; uzun revalidate ile CPU yine büyük ölçüde düşer.
 export const revalidate = 86400;
+// Boş liste: build'de veri çekilmez (güvenli); her ürün/kategori URL'i ilk
+// istekte bir kez render edilip ISR önbelleğinde tutulur.
+export async function generateStaticParams() {
+  return [];
+}
 
 type Params = Promise<{ locale: string; slug: string[] }>;
 

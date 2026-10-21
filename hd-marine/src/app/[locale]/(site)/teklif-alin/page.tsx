@@ -14,7 +14,6 @@ import {
 } from "@/components/quote/quote-form";
 
 type Params = Promise<{ locale: string }>;
-type SearchParams = Promise<{ sektor?: string }>;
 
 export async function generateMetadata({
   params,
@@ -31,16 +30,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function QuotePage({
-  params,
-  searchParams,
-}: {
-  params: Params;
-  searchParams: SearchParams;
-}) {
+// Statik + günlük ISR (searchParams okunmaz; ?sektor istemcide okunur)
+export const revalidate = 86400;
+
+export default async function QuotePage({ params }: { params: Params }) {
   const locale = (await params).locale as Locale;
   setRequestLocale(locale);
-  const { sektor } = await searchParams;
   const t = await getTranslations("quote");
   // DB'ye her zaman TR değer yazılır (admin gelen kutusu TR okur)
   const tTr = await getTranslations({ locale: "tr", namespace: "quote" });
@@ -66,11 +61,6 @@ export default async function QuotePage({
     label: secT(s, locale).name,
   }));
 
-  // ?sektor= parametresi geçerli bir TR slug'sa formda ön-seçim yap
-  const initialSector = sectors.some((s) => s.slug === sektor)
-    ? sektor
-    : undefined;
-
   return (
     <>
       <QuoteHero />
@@ -80,7 +70,6 @@ export default async function QuotePage({
           <QuoteForm
             groups={groups}
             sectors={sectors}
-            initialSector={initialSector}
           />
         </Container>
       </section>

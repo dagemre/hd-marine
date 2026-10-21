@@ -139,6 +139,13 @@ export function QuoteForm({
     initialState
   );
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  // ?sektor= ön-seçimi istemcide okunur (sayfa statik kalsın diye
+  // sunucuda searchParams okunmaz → CPU tasarrufu)
+  const [sector, setSector] = useState<string>(initialSector ?? "");
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("sektor");
+    if (q && sectors.some((s) => s.slug === q)) setSector(q);
+  }, [sectors]);
   const cardRef = useRef<HTMLDivElement>(null);
 
   // Başarı/hata durumunda kartın başına kaydır
@@ -270,7 +277,8 @@ export function QuoteForm({
                   <Select
                     id="qf-sector"
                     name="sectorSlug"
-                    defaultValue={initialSector ?? ""}
+                    value={sector}
+                    onChange={(e) => setSector(e.target.value)}
                   >
                     <option value="">{t("sectorPlaceholder")}</option>
                     {sectors.map((s) => (
