@@ -11,10 +11,10 @@
   },
   "workers_dev": true,
   "preview_urls": false,
-  // Alan adı: DNS kaydını ve sertifikayı Cloudflare kendisi yönetir
+  // Alan adı: DNS'te bu iki kayıt "Proxied" (turuncu bulut) kalmalı
   "routes": [
-    { "pattern": "www.hdmarine.com.tr", "custom_domain": true },
-    { "pattern": "hdmarine.com.tr", "custom_domain": true }
+    { "pattern": "hdmarine.com.tr/*", "zone_name": "hdmarine.com.tr" },
+    { "pattern": "www.hdmarine.com.tr/*", "zone_name": "hdmarine.com.tr" }
   ],
   // Supabase uyumasın diye günde bir kez (04:17 UTC)
   "triggers": { "crons": ["17 4 * * *"] },
