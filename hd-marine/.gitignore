@@ -12,3 +12,4 @@ scripts/migrate/.cache/
 # statik site
 out/
 .static-stash/
+.wrangler/
