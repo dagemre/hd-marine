@@ -1,6 +1,4 @@
-"use server";
-
-import { createClient } from "@/lib/supabase/server";
+import { insertRow } from "@/lib/supabase/insert";
 
 export type ContactFormState = {
   status: "idle" | "success" | "error";
@@ -54,8 +52,7 @@ export async function submitContactMessage(
   }
 
   try {
-    const supabase = await createClient();
-    const { error } = await supabase.from("contact_messages").insert({
+    const { error } = await insertRow("contact_messages", {
       full_name: fullName,
       email,
       phone,

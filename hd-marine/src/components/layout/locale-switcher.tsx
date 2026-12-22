@@ -25,6 +25,15 @@ export function LocaleSwitcher({
 
   function switchTo(next: Locale) {
     if (next === locale) return;
+    // Sayfanın diğer dildeki gerçek adresi hreflang etiketinde yazılıdır
+    // (statik sitede sunucu yönlendirmesi olmadığı için doğrudan oraya gidilir)
+    const alt = document.querySelector<HTMLLinkElement>(
+      `link[rel="alternate"][hreflang="${next}"]`
+    );
+    if (alt) {
+      window.location.assign(new URL(alt.href).pathname);
+      return;
+    }
     router.replace(
       // @ts-expect-error — dinamik segment param'ları runtime'da geçerli
       { pathname, params },

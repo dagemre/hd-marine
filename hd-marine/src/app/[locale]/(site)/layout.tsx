@@ -1,12 +1,18 @@
+import { setRequestLocale } from "next-intl/server";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { SupportCta } from "@/components/contact/support-cta";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { JsonLd, organizationJsonLd } from "@/lib/seo/jsonld";
 
-export default function SiteLayout({
+export default async function SiteLayout({
   children,
-}: Readonly<{ children: React.ReactNode }>) {
+  params,
+}: Readonly<{
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}>) {
+  setRequestLocale((await params).locale);
   return (
     <div className="flex min-h-screen flex-col">
       <JsonLd data={organizationJsonLd()} />

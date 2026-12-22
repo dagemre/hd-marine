@@ -5,22 +5,43 @@ import { permanentRedirect } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { resolveSlugPath } from "@/lib/data/resolve";
 import { getCategoryTree, catT, categoryChain, categorySlugPath } from "@/lib/data/categories";
-import { prodT } from "@/lib/data/products";
-import { alternatesFor, metaTitle, urlFor } from "@/lib/seo/meta";
+import { getNavProducts, prodT } from "@/lib/data/products";
+import { alternatesFor, metaTitle, SITE_URL, urlFor } from "@/lib/seo/meta";
 import { JsonLd, breadcrumbJsonLd, productJsonLd } from "@/lib/seo/jsonld";
 import { productImageUrl } from "@/lib/storage";
 import { imageAlt } from "@/lib/data/products";
 import { CategoryView } from "@/components/product/category-view";
 import { ProductView } from "@/components/product/product-view";
 
-// On-demand (ISR) render: sayfa ilk istekte üretilir, ardından `revalidate`
-// süresince (1 gün) önbellekten servis edilir. Cookie tabanlı Supabase
-// istemcisi build/generateStaticParams kapsamında çağrılamadığı için statik
-// ön-üretim KULLANILMIYOR; uzun revalidate ile CPU yine büyük ölçüde düşer.
 export const revalidate = 86400;
-// NOT: generateStaticParams KULLANILMIYOR. Boş liste döndürmek bu catch-all
-// route'ta tüm /urunler/* isteklerinin 500 vermesine yol açıyordu (21 Eki 2026
-// regresyonu). revalidate tek başına ISR önbelleği için yeterli.
+
+/**
+ * Tüm kategori + ürün sayfaları build sırasında üretilir (statik site).
+ * Liste ASLA boş dönmemeli: boş liste catch-all route'ta 500'e yol açmıştı.
+ */
+export async function generateStaticParams({
+  params,
+}: {
+  params: { locale: string };
+}): Promise<{ slug: string[] }[]> {
+  const locale = params.locale as Locale;
+  const tree = await getCategoryTree();
+  const out: { slug: string[] }[] = [];
+  for (const node of tree.byId.values()) {
+    const slug = categorySlugPath(tree, node, locale);
+    if (slug.length > 0) out.push({ slug });
+  }
+  for (const p of await getNavProducts()) {
+    const primary = tree.byId.get(p.primaryCategoryId);
+    if (primary) {
+      out.push({
+        slug: [...categorySlugPath(tree, primary, locale), prodT(p.i18n, locale).slug],
+      });
+    }
+  }
+  if (out.length === 0) throw new Error("Ürün/kategori verisi alınamadı");
+  return out;
+}
 
 type Params = Promise<{ locale: string; slug: string[] }>;
 
@@ -159,7 +180,7 @@ export default async function CatalogPage({ params }: { params: Params }) {
           return productJsonLd({
             name: tr.name,
             description: tr.meta_description ?? tr.summary,
-            image: img ? productImageUrl(img.storagePath) : null,
+            image: img ? new URL(productImageUrl(img.storagePath), SITE_URL).href : null,
             sku: resolved.product.sku,
             brand: resolved.product.brand,
             url: urlFor(

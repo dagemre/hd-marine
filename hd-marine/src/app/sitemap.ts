@@ -4,6 +4,7 @@ import { urlFor } from "@/lib/seo/meta";
 import { getCategoryTree, categorySlugPath } from "@/lib/data/categories";
 import { getNavProducts, prodT } from "@/lib/data/products";
 
+export const dynamic = "force-static";
 export const revalidate = 86400;
 
 type Href = Parameters<typeof urlFor>[0];

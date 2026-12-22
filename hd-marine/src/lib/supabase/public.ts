@@ -16,7 +16,9 @@ import type { Database } from "./types";
  */
 export function createPublicClient() {
   return createServerClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    // Statik build sırasında okumalar yerel önbellek üzerinden geçer
+    // (scripts/static/build.mjs); normalde doğrudan Supabase.
+    process.env.SUPABASE_READ_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {

@@ -1,6 +1,4 @@
-"use server";
-
-import { createClient } from "@/lib/supabase/server";
+import { insertRow } from "@/lib/supabase/insert";
 
 export type QuoteFormState = {
   status: "idle" | "success" | "error";
@@ -62,8 +60,7 @@ export async function submitQuoteRequest(
   }
 
   try {
-    const supabase = await createClient();
-    const { error } = await supabase.from("quote_requests").insert({
+    const { error } = await insertRow("quote_requests", {
       full_name: fullName,
       email,
       phone,

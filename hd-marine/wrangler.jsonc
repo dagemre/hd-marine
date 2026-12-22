@@ -1,0 +1,19 @@
+{
+  // Cloudflare yayını: hazır dosyalar "out/" klasöründen sunulur (ücretsiz, sınırsız)
+  "name": "hd-marine",
+  "main": "scripts/static/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  // Supabase uyumasın diye günde bir kez (04:17 UTC)
+  "triggers": { "crons": ["17 4 * * *"] },
+  // Herkese açık (publishable) anahtar — gizli değildir, yetkiler RLS'te
+  "vars": {
+    "SUPABASE_URL": "https://opmwkvyjwuzxbepqwrnu.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_HD1fsv6pUsd7KAySFWJzUw_VYZ6xgsg"
+  }
+}

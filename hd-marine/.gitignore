@@ -8,3 +8,7 @@ build/
 next-env.d.ts
 .DS_Store
 scripts/migrate/.cache/
+
+# statik site
+out/
+.static-stash/
